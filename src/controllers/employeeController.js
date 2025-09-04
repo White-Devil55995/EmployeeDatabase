@@ -30,29 +30,49 @@ exports.getSummary = async (req, res, next) => {
   }
 };
 
+// exports.getAll = async (req, res, next) => {
+//   try {
+//     const { page = 1, limit = 20, q, department } = req.query;
+//     const query = buildQuery(q, department);
+//     const skip = (parseInt(page) - 1) * parseInt(limit);
+
+//     const [items, total] = await Promise.all([
+//       Employee.find(query).skip(skip).limit(parseInt(limit)).sort({ createdAt: -1 }),
+//       Employee.countDocuments(query),
+//     ]);
+
+//     res.json({
+//       data: items,
+//       meta: {
+//         total,
+//         page: parseInt(page),
+//         pages: Math.ceil(total / parseInt(limit)),
+//         limit: parseInt(limit),
+//       }
+//     });
+//   } catch (err) { next(err); }
+// };
+
+
 exports.getAll = async (req, res, next) => {
   try {
-    const { page = 1, limit = 20, q, department } = req.query;
+    const { q, department } = req.query;
     const query = buildQuery(q, department);
-    const skip = (parseInt(page) - 1) * parseInt(limit);
 
-    const [items, total] = await Promise.all([
-      Employee.find(query).skip(skip).limit(parseInt(limit)).sort({ createdAt: -1 }),
-      Employee.countDocuments(query),
-    ]);
+    // Fetch all employees without pagination
+    const items = await Employee.find(query).sort({ createdAt: -1 });
+    const total = await Employee.countDocuments(query);
 
     res.json({
       data: items,
       meta: {
         total,
-        page: parseInt(page),
-        pages: Math.ceil(total / parseInt(limit)),
-        limit: parseInt(limit),
       }
     });
-  } catch (err) { next(err); }
+  } catch (err) {
+    next(err);
+  }
 };
-
 async function findByAnyId(id) {
   let doc = await Employee.findOne({ employee_id: id });
   if (!doc && isObjectId(id)) doc = await Employee.findById(id);
